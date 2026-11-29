@@ -4,5 +4,7 @@ export interface FilterDto {
     cajaBancoId: number;
     bodegaId: number;
     productoId: number;
-    empresaPatrocinadoraId: number;    
+    empresaPatrocinadoraId: number;
+    beneficiarioProyectoId: number;
+    proyectoId: number;
 }

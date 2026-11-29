@@ -153,7 +153,6 @@ export const getAll = async (req: Request, res: Response) => {
                 {
                     model: EmpresaPatrocinadoraBeneficiario,
                     as: 'beneficiarios',
-                    attributes: ['id', 'beneficiarioId'],
                     where: { anulado: false },
                     required: false,
                     include: [

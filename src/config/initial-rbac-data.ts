@@ -313,7 +313,19 @@ export const initialMenuData = [
                 nombre: 'Beneficiarios de proyectos',
                 ruta: '/main/pages/proyectos/beneficiarios-proyectos',
                 orden: 2
-            },            
+            },
+            {
+                idSubmenu: 58,
+                nombre: 'Asistencia de beneficiarios',
+                ruta: '/main/pages/proyectos/asistencias',
+                orden: 3
+            },
+            {
+                idSubmenu: 59,
+                nombre: 'Seguimiento nutricional',
+                ruta: '/main/pages/proyectos/seguimiento-nutricional',
+                orden: 4
+            },
         ]
     },
     {
@@ -440,7 +452,7 @@ export const initialMenuData = [
         ]
     }
 ];
-//último submenuId: 57
+//último submenuId: 59
 
 export const initialSpecialPermissionsData = [
     { idPermiso: 1, codigo: 'DSB-SHOW-TIENDITA', anulado: false },

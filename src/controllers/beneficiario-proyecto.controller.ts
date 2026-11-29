@@ -1,10 +1,10 @@
 import { Request, Response } from 'express';
 import { handleHttp } from '../utils/handleError';
 import { registrarBitacora } from '../utils/bitacoraService';
-import { Institucion } from '../models/institucionModel';
 import { BeneficiarioProyectoService } from '../services/beneficiario-proyecto.service';
 import { IBeneficiarioProyecto } from '../interfaces/beneficiario-proyecto.interface';
 import { BeneficiarioProyecto } from '../models/beneficiario-proyecto.model';
+import { BeneficiarioProyectoAsignacion } from '../models/beneficiario-proyecto-asignacion.model';
 
 const service = new BeneficiarioProyectoService();
 const entidad = 'BENEFICIARIO_PROYECTO';
@@ -104,7 +104,17 @@ export const updateStatus = async (
 
 export const getAll = async (req: Request, res: Response) => {
     try {
-        const response = await service.getAll();
+        const response = await service.getAll({
+            include: [
+                {
+                    model: BeneficiarioProyectoAsignacion,
+                    as: 'proyectos',
+                    attributes: ['id', 'proyectoId'],
+                    where: { anulado: false },
+                    required: false
+                }
+            ]
+        });
         res.status(200).json({ value: response });
     } catch (error) {
         handleHttp(res, 'ERROR_GET_ALL_VOLUNTARIOS', error);
@@ -112,21 +122,32 @@ export const getAll = async (req: Request, res: Response) => {
 };
 
 export const getById = async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const idNumber = Number(req.params.id);
     try {
-        const response = await service.getById(id);
-        if (!response) {
-            res.status(404).json({
+        if (!Number.isInteger(idNumber) || idNumber <= 0) {
+            res.status(400).json({
                 status: false,
-                message: 'Beneficiario no encontrado'
+                message: 'El parámetro id debe ser un número válido.'
             });
             return;
         }
+
+        const response = await service.getBeneficiarioProyectoById(idNumber);
+
         res.status(200).json({
             status: true,
             value: response
         });
     } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        if (errorMessage === 'ENTIDAD_NO_ENCONTRADA') {
+            res.status(404).json({
+                status: false,
+                message: 'Beneficiario no encontrado.'
+            });
+            return;
+        }
+
         handleHttp(res, `ERROR_GET_BY_ID_${entidad}`, error);
     }
 };

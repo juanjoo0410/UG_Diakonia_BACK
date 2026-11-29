@@ -1,4 +1,5 @@
 import { IBaseMaster } from "./base-master.interface";
+import { IBeneficiarioProyectoAsignacion } from "./beneficiario-proyecto-asignacion.interface";
 
 export interface IBeneficiarioProyecto {
     id?: number;
@@ -13,5 +14,7 @@ export interface IBeneficiarioProyecto {
     ocupacion: string;
     autoidentificacionEtnicaId: number;
     esDiscapacitado: boolean;
+    institucionId?: number;
     anulado?: boolean;
+    proyectos?: IBeneficiarioProyectoAsignacion[];
 }

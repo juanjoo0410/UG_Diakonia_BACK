@@ -3,6 +3,7 @@ import sequelize from "../config/db";
 import { IBeneficiarioProyecto } from "../interfaces/beneficiario-proyecto.interface";
 import { EstadoCivil } from "./estado-civil.model";
 import { AutoidentificacionEtnica } from "./autoidentificacion-etnica.model";
+import { Institucion } from "./institucionModel";
 
 export class BeneficiarioProyecto extends Model<IBeneficiarioProyecto> implements IBeneficiarioProyecto {
     public id?: number;
@@ -17,6 +18,7 @@ export class BeneficiarioProyecto extends Model<IBeneficiarioProyecto> implement
     public ocupacion!: string;
     public autoidentificacionEtnicaId!: number;
     public esDiscapacitado!: boolean;
+    public institucionId?: number | undefined;
     public anulado?: boolean;
 }
 
@@ -34,6 +36,7 @@ BeneficiarioProyecto.init(
         ocupacion: { type: DataTypes.STRING(150), allowNull: false },
         autoidentificacionEtnicaId: { type: DataTypes.INTEGER, allowNull: false, references: { model: 'autoidentificaciones_etnicas', key: 'id' } },
         esDiscapacitado: { type: DataTypes.BOOLEAN, allowNull: false },
+        institucionId: { type: DataTypes.INTEGER, allowNull: true, references: { model: 'instituciones', key: 'idInstitucion' } },
         anulado: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false }
     },
     {
@@ -45,3 +48,4 @@ BeneficiarioProyecto.init(
 
 BeneficiarioProyecto.belongsTo(EstadoCivil, { foreignKey: 'estadoCivilId', as: 'estadoCivil' });
 BeneficiarioProyecto.belongsTo(AutoidentificacionEtnica, { foreignKey: 'autoidentificacionEtnicaId', as: 'autoidentificacionEtnica' });
+BeneficiarioProyecto.belongsTo(Institucion, { foreignKey: 'institucionId', as: 'institucion' });
