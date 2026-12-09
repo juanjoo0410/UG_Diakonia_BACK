@@ -1,6 +1,8 @@
 import { Router } from "express";
 import {
-    create, getAllByDate, getAll, getById, update, deleteById
+    create, getAllByDate, getAll, getById, update, deleteById,
+    getAllSemanalesByPeriodo,
+    getAllResumen
 } from "../controllers/beneficiario-proyecto-asistencia.controller";
 import { checkJwt } from "../middlewares/session";
 
@@ -8,6 +10,8 @@ const router = Router();
 
 router.post('/', checkJwt, create);
 router.post('/getAllByDate', checkJwt, getAllByDate);
+router.post('/getAllSemanalesByPeriodo', checkJwt, getAllSemanalesByPeriodo);
+router.post('/getAllResumen', checkJwt, getAllResumen);
 router.put('/', checkJwt, update);
 router.get('/', checkJwt, getAll);
 router.get('/:id', checkJwt, getById);

@@ -125,6 +125,40 @@ export const getAllByDate = async (
     }
 };
 
+export const getAllSemanalesByPeriodo = async (
+    req: Request<{}, {}, FilterDto>,
+    res: Response
+) => {
+    const filters: FilterDto = req.body;
+
+    try {
+        const response = await service.getAllAsistenciasSemanalesByPeriodo(filters);
+        res.status(200).json({
+            status: true,
+            value: response
+        });
+    } catch (error) {
+        return handleHttp(res, `ERROR_GET_${entidad}`, error);
+    }
+};
+
+export const getAllResumen = async (
+    req: Request<{}, {}, FilterDto>,
+    res: Response
+) => {
+    const filters: FilterDto = req.body;
+
+    try {
+        const response = await service.getAllAsistenciasResumen(filters);
+        res.status(200).json({
+            status: true,
+            value: response
+        });
+    } catch (error) {
+        return handleHttp(res, `ERROR_GET_${entidad}`, error);
+    }
+};
+
 export const getAll = async (req: Request, res: Response) => {
     try {
         const asistencias = await service.getAll();
