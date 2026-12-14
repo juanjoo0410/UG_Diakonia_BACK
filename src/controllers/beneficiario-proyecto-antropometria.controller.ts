@@ -246,22 +246,26 @@ export const getDataForGraphic = async (
         return;
     }
 
-    if (Number(values.edadMeses) < 0 || Number(values.valor) <= 0 || Number(values.zValor) === 0) {
-        res.status(400).json({
-            status: false,
-            message: 'Se requiere que los valores sean distintos a 0.'
-        });
-        return;
+    if (!values.mostrarHistorico) {
+        if (Number(values.edadMeses) < 0 || Number(values.valor) <= 0 || Number(values.zValor) === 0) {
+            res.status(400).json({
+                status: false,
+                message: 'Se requiere que los valores sean distintos a 0.'
+            });
+            return;
+        }
     }
 
+    const beneficiarioId = Number(values.beneficiarioId);
     const sexo: string = values.sexo;
     const edadMeses = Number(values.edadMeses);
     const indicador: string = values.indicador;
     const valor = Number(values.valor);
     const zValor = Number(values.zValor);
+    const mostrarHistorico = Boolean(values.mostrarHistorico);
 
     try {
-        const response = await service.getDataForGraphic(sexo, edadMeses, indicador, valor, zValor);
+        const response = await service.getDataForGraphic(beneficiarioId, sexo, edadMeses, indicador, valor, zValor, mostrarHistorico);
         res.status(200).json({
             status: true,
             value: response

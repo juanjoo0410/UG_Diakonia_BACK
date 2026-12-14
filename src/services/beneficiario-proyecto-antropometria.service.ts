@@ -168,7 +168,7 @@ export class BeneficiarioProyectoAntropometriaService extends BaseCRUDService<Be
         }
     }
 
-    public async getDataForGraphic(sexo: string, edadMeses: number, indicador: string, valor: number, zValor: number): Promise<any> {
+    public async getDataForGraphic(beneficiarioId: number, sexo: string, edadMeses: number, indicador: string, valor: number, zValor: number, mostrarHistorico: boolean): Promise<any> {
         try {
             const lmsRows = await ZScoreLMS.findAll({
                 where: {
@@ -204,9 +204,38 @@ export class BeneficiarioProyectoAntropometriaService extends BaseCRUDService<Be
                 curvas.sd3Neg.push(calcularValorDesdeZScore(-3, fila.l, fila.m, fila.s));
             }
 
-            const edadNum = Number(edadMeses);
-            const valorNum = Number(valor);
-            const zNum = Number(zValor);
+            let tomas: any[];
+            if (mostrarHistorico) {
+                const filasAntropometria: any[] = await BeneficiarioProyectoAntropometria.findAll({
+                    where: { beneficiarioProyectoId: beneficiarioId },
+                    order: [['fecha', 'ASC']],
+                    raw: true,
+                });
+
+                tomas = filasAntropometria.map((fila: any) => ({
+                    edadMeses: fila.edadMeses ?? null,
+                    valor: (indicador === 'PESO_EDAD'
+                        ? Number(fila.peso)
+                        : (indicador === 'TALLA_EDAD' ? Number(fila.talla) : Number(fila.imc))) ?? null,
+                    zValor: (indicador === 'PESO_EDAD'
+                        ? Number(fila.zPesoEdad) ?? null
+                        : (indicador === 'TALLA_EDAD' ? Number(fila.zTallaEdad) : Number(fila.zImcEdad))) ?? null,
+                    interpretacion: (indicador === 'PESO_EDAD'
+                        ? fila.interpretacionPesoEdad
+                        : (indicador === 'TALLA_EDAD' ? fila.interpretacionTallaEdad : fila.interpretacionImcEdad)) ?? null,
+                    fecha: fila.fecha ?? null,
+                }));
+            } else {
+                tomas = [
+                    {
+                        edadMeses,
+                        valor,
+                        zValor,
+                        interpretacion: null,
+                        fecha: null,
+                    },
+                ];
+            }
 
             return {
                 indicador,
@@ -214,11 +243,7 @@ export class BeneficiarioProyectoAntropometriaService extends BaseCRUDService<Be
                 yAxisLabel: ETIQUETA_EJE_Y[indicador],
                 edades,
                 curvas,
-                toma: {
-                    edadMeses,
-                    valor,
-                    zValor,
-                }
+                tomas
             };
         } catch (error) {
             throw new Error(`Error en consulta de tomas: ${error instanceof Error ? error.message : String(error)}`);
