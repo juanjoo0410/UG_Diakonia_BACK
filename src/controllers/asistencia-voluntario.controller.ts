@@ -309,7 +309,7 @@ export const importJson = async (req: Request, res: Response) => {
     } catch (error: any) {
         const msg = error.message;
 
-        if (msg.includes('INVALID') || msg.includes('NOT_FOUND')) {
+        if (msg.includes('INVALID') || msg.includes('NOT_FOUND') || msg.includes('registrada')) {
             res.status(400).json({
                 status: false,
                 message: msg.replace(/_/g, ' ')

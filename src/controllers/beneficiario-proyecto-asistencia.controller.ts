@@ -125,6 +125,40 @@ export const getAllByDate = async (
     }
 };
 
+export const getAllSemanalesByPeriodo = async (
+    req: Request<{}, {}, FilterDto>,
+    res: Response
+) => {
+    const filters: FilterDto = req.body;
+
+    try {
+        const response = await service.getAllAsistenciasSemanalesByPeriodo(filters);
+        res.status(200).json({
+            status: true,
+            value: response
+        });
+    } catch (error) {
+        return handleHttp(res, `ERROR_GET_${entidad}`, error);
+    }
+};
+
+export const getAllResumen = async (
+    req: Request<{}, {}, FilterDto>,
+    res: Response
+) => {
+    const filters: FilterDto = req.body;
+
+    try {
+        const response = await service.getAllAsistenciasResumen(filters);
+        res.status(200).json({
+            status: true,
+            value: response
+        });
+    } catch (error) {
+        return handleHttp(res, `ERROR_GET_${entidad}`, error);
+    }
+};
+
 export const getAll = async (req: Request, res: Response) => {
     try {
         const asistencias = await service.getAll();
@@ -151,5 +185,28 @@ export const getById = async (req: Request, res: Response) => {
         });
     } catch (error) {
         handleHttp(res, `ERROR_GET_BY_ID_${entidad}`, error);
+    }
+};
+
+export const importJson = async (req: Request, res: Response) => {
+    try {
+        const data = req.body;
+        const result = await service.importAsistenciasJson(data);
+
+        await registrarBitacora(req, 'CREACIÓN', 'Asistencias de beneficiarios', `Importación desde Excel`);
+
+        res.status(201).json(result);
+    } catch (error: any) {
+        const msg = error.message;
+
+        if (msg.includes('inválid') || msg.includes('registrada')) {
+            res.status(400).json({
+                status: false,
+                message: msg
+            });
+            return;
+        }
+
+        handleHttp(res, 'ERROR_POST_IMPORT', error);
     }
 };
