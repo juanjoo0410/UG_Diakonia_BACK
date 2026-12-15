@@ -431,6 +431,17 @@ export class AsistenciaVoluntarioService extends BaseCRUDService<AsistenciaVolun
                     idVoluntario = newVoluntario?.idVoluntario ?? 0;
                     mapVoluntario.set(identificacion, idVoluntario);
                 }
+                else {
+                    const asistencia = await this.ModelClass.findOne({
+                        where: {
+                            [Op.and]: [
+                                where(fn('DATE', col('fecha')), fecha),
+                                { idVoluntario },
+                            ],
+                        }
+                    });
+                    if (asistencia) throw new Error(`Asistencia ya fue registrada FILA:${count}`);
+                }
 
                 const idTipoJornada = mapTipoJornada.get(limpiarTildes(row.tipoJornada));
                 if (!idTipoJornada) throw new Error(`TIPO_JORNADA_INVALID: ${row.tipoJornada} FILA:${count}`);

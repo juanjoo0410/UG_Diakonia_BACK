@@ -5,6 +5,9 @@ import { BeneficiarioProyectoAsistencia } from "../models/beneficiario-proyecto-
 import { BaseCRUDService } from "./base-crud.service";
 import { FilterDto } from '../dtos/filter.dto';
 import { BeneficiarioProyecto } from '../models/beneficiario-proyecto.model';
+import { Institucion } from '../models/institucionModel';
+import { Proyecto } from '../models/proyectoModel';
+import { getNumeroSemana, limpiarTildes, normalizarFecha } from '../utils/utilsService';
 
 type BeneficiarioProyectoAsistenciaData = Omit<IBeneficiarioProyectoAsistencia, 'id'>;
 
@@ -145,6 +148,64 @@ export class BeneficiarioProyectoAsistenciaService extends BaseCRUDService<Benef
             return result;
         } catch (error) {
             throw new Error(`Error en consulta de asistencias: ${error instanceof Error ? error.message : String(error)}`);
+        }
+    }
+
+    public async importAsistenciasJson(data: any[]): Promise<any> {
+        const transaction = await sequelize.transaction();
+
+        try {
+            const [beneficiarios] = await Promise.all([BeneficiarioProyecto.findAll({ where: { anulado: false } })]);
+
+            const [proyectos] = await Promise.all([Proyecto.findAll({ where: { estado: true } })]);
+            const mapProyecto = new Map(proyectos.map(t => [limpiarTildes(t.nombre), t.idProyecto]));
+
+            let count = 0;
+            for (const row of data) {
+                count += 1;
+                const fecha = normalizarFecha(row.fecha);
+                const semana = getNumeroSemana(fecha.toDateString());
+
+                //Beneficiario
+                const identificacion = String(row.identificacion || '').trim();
+                if (identificacion === '') throw new Error(`Beneficiario con cédula inválida. FILA EXCEL: ${count}`);
+
+                let beneficiario = beneficiarios.find(a => a.identificacion === identificacion);
+                if (!beneficiario) throw new Error(`Beneficiario inválido. FILA EXCEL: ${count}`);
+                const beneficiarioProyectoId = beneficiario.id ?? 0;
+                const institucionId = beneficiario.institucionId;
+
+                const asistencia = await this.ModelClass.findOne({
+                    where: {
+                        [Op.and]: [
+                            where(fn('DATE', col('fecha')), fecha),
+                            { beneficiarioProyectoId },
+                        ],
+                    }
+                });
+                if (asistencia) throw new Error(`Asistencia ya fue registrada. FILA EXCEL: ${count}`);
+
+                //Proyecto
+                let proyectoName = row.proyecto?.toUpperCase().trim() ?? '';
+                const proyectoId = mapProyecto.get(limpiarTildes(proyectoName));
+                if (!proyectoId) throw new Error(`Proyecto '${proyectoName}' inválido. FILA EXCEL: ${count}`);
+
+                //Insertar asistencia
+                await this.ModelClass.create({
+                    beneficiarioProyectoId,
+                    semana,
+                    fecha,
+                    proyectoId,
+                    institucionId
+                }, { transaction });
+            }
+
+            await transaction.commit();
+            return { status: true, message: 'Proceso finalizado' };
+
+        } catch (error) {
+            await transaction.rollback();
+            throw error;
         }
     }
 }

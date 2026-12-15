@@ -12,7 +12,8 @@ import {
     getComprobantesContribucionByDate,
     getTotalVentasSemanal,
     getVentasByTipoPagoSemanal,
-    getProductosDemandantesSemanal
+    getProductosDemandantesSemanal,
+    getComparativaMensualInteranual
 } from "../controllers/comprobanteVentaController";
 import { checkJwt } from "../middlewares/session";
 
@@ -29,6 +30,7 @@ router.post('/productos-demandantes', checkJwt, getProductosDemandantes);
 router.post('/productos-demandantes-semanal', checkJwt, getProductosDemandantesSemanal);
 router.post('/total-productos', checkJwt, getTotalProductos);
 router.post('/comprobantes-contribucion', checkJwt, getComprobantesContribucionByDate);
+router.post('/comparativa-interanual', checkJwt, getComparativaMensualInteranual);
 router.get('/:id', checkJwt, getComprobanteVentaById);
 router.delete('/:id', checkJwt, deleteComprobanteVenta);
 
