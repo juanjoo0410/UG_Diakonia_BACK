@@ -321,10 +321,16 @@ export const initialMenuData = [
                 orden: 3
             },
             {
+                idSubmenu: 60,
+                nombre: 'Asistencia semanal de beneficiarios',
+                ruta: '/main/pages/proyectos/asistencias-semanales',
+                orden: 4
+            },            
+            {
                 idSubmenu: 59,
                 nombre: 'Seguimiento nutricional',
                 ruta: '/main/pages/proyectos/seguimiento-nutricional',
-                orden: 4
+                orden: 5
             },
         ]
     },
@@ -452,13 +458,14 @@ export const initialMenuData = [
         ]
     }
 ];
-//último submenuId: 59
+//último submenuId: 60
 
 export const initialSpecialPermissionsData = [
     { idPermiso: 1, codigo: 'DSB-SHOW-TIENDITA', anulado: false },
     { idPermiso: 2, codigo: 'DSB-SHOW-VOLUNTARIADO', anulado: false },
     { idPermiso: 3, codigo: 'DSB-SHOW-INVENTARIO', anulado: false },
     { idPermiso: 4, codigo: 'DSB-SHOW-INSTITUCIONES', anulado: false },
+    { idPermiso: 5, codigo: 'DSB-SHOW-PROYECTOS', anulado: false },
 ];
 
 export const initialCountersData = [

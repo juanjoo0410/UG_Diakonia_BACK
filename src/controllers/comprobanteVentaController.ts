@@ -621,6 +621,23 @@ const getComprobantesContribucionByDate = async (
     }
 };
 
+const getComparativaMensualInteranual = async (
+    req: Request<{}, {}, FilterDto>,
+    res: Response
+) => {
+    const filters: FilterDto = req.body;
+
+    try {
+        const response = await service.getComparativaMensualInteranualAsync(filters);
+        res.status(200).json({
+            status: true,
+            value: response
+        });
+    } catch (error) {
+        return handleHttp(res, `ERROR_GET_${entidad}`, error);
+    }
+};
+
 export {
     createComprobanteVenta,
     getComprobantesVenta,
@@ -634,5 +651,6 @@ export {
     getTotalProductos,
     getComprobanteVentaById,
     deleteComprobanteVenta,
-    getComprobantesContribucionByDate
+    getComprobantesContribucionByDate,
+    getComparativaMensualInteranual
 }

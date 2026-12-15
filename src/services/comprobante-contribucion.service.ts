@@ -78,5 +78,24 @@ export class ComprobanteContribucionService extends BaseCRUDService<ComprobanteV
         );
 
         return result;
-    }    
+    }
+
+    public async getComparativaMensualInteranualAsync(filters: FilterDto): Promise<any[]> {
+        try {
+            const { periodo } = filters;
+
+            const result = await sequelize.query(
+                'CALL sp_ObtenerComparativaMensualInteranual(:periodo)',
+                {
+                    replacements: {
+                        periodo,
+                    }
+                }
+            );
+
+            return result;
+        } catch (error) {
+            throw new Error(`Error en consulta de comparativa mensual interanual: ${error instanceof Error ? error.message : String(error)}`);
+        }
+    }
 }
